@@ -36,9 +36,10 @@ async function refresh(){
  const e=state.episode||{};
  $("flags").textContent=(state.paused?"Paused · ":"")+(state.active?"Public publishing enabled":"Private testing")+" · "+(state.auto_create?"Auto on":"Auto off");
  $("title").textContent=e.plan?.title||"No episode yet";
- $("details").textContent=[e.destination,e.format,e.status,e.release&&"Release "+e.release].filter(Boolean).join(" · ");
+ $("details").textContent=[e.destination,e.format,({waiting_quota:"Waiting for free quota reset",generation_error:"Needs attention",generating:"Generating",ready:"Ready for review"}[e.status]||e.status),e.release&&"Release "+e.release].filter(Boolean).join(" · ");
  $("progress").max=e.plan?.scenes?.length||1;$("progress").value=e.clips||0;
- $("note").textContent=(e.error||"")+(state.pending?" · A second format is queued.":"");
+ const notes=[e.note,e.error,e.retry_at&&"Next eligible check: "+new Date(e.retry_at).toLocaleString(),Number.isFinite(state.gpu?.remaining_seconds)&&"Last verified GPU balance: "+Math.round(state.gpu.remaining_seconds)+" seconds",state.pending&&"A second format is queued."].filter(Boolean);
+ $("note").textContent=notes.join(" · ");
  $("links").replaceChildren();$("script").replaceChildren();$("history").replaceChildren();$("reviewed").checked=false;
  if(state.artifact)link("Download private preview ZIP","https://github.com/"+repo+"/actions/runs/"+Number(state.artifact.run)+"/artifacts/"+Number(state.artifact.id));
  if(/^[\w-]{11}$/.test(e.video_id||""))link("Open YouTube Studio video","https://studio.youtube.com/video/"+e.video_id+"/edit");
@@ -66,6 +67,7 @@ $("create").addEventListener("submit",e=>{e.preventDefault();work(async()=>{awai
 $("refresh").addEventListener("click",()=>work(async()=>{await refresh();msg("Status refreshed")}));
 document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>work(async()=>{
  const action=b.dataset.action,e=state.episode||{},args={};
+ if(action==="advance"&&e.status==="waiting_quota"&&Date.parse(e.retry_at)>Date.now()){msg("Waiting for free quota reset. The cloud worker will resume when eligible.");return}
  if(["pilot","approve"].includes(action)){if(!$("reviewed").checked||!e.digest)throw Error("Review the finished preview and check the confirmation.");Object.assign(args,{episode_id:e.id,review_hash:e.digest,confirm:"REVIEWED"})}
  if(action==="activate"){if(!confirm("Enable public scheduling only after reviewing the processed private YouTube pilot?"))return;args.confirm="ENABLE PUBLIC"}
  if(action==="skip"){if(!e.id||!confirm("Skip this episode?"))return;args.episode_id=e.id}
