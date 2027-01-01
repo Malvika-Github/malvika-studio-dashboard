@@ -2,6 +2,9 @@
 const $=id=>document.getElementById(id);
 let key="",repo="",state={},busy=false,avatarRef="",workerOn=false;
 const MAX=8000000;
+// Repository names are not credentials. Derive the default from the existing Pages host.
+const owner=location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i)?.[1];
+if(owner)$("repo").value=owner+"/malvika-escapes-cloud-v10";
 const validImage=new Set(["jpg","jpeg","png","heic","heif","webp","tiff","tif","bmp","gif","avif"]);
 const validVideo=new Set(["mp4","mov","m4v","webm","mkv","avi","3gp"]);
 function msg(t){$("notice").textContent=t}
@@ -52,7 +55,7 @@ async function refresh(){
  catch{avatarRef="";$("avatarstatus").textContent="No portrait saved"}
 }
 async function work(fn){if(busy)return;busy=true;document.querySelectorAll("button").forEach(b=>b.disabled=true);try{await fn()}catch(e){msg(e.message||"Operation failed")}finally{busy=false;document.querySelectorAll("button").forEach(b=>b.disabled=false)}}
-$("loginform").addEventListener("submit",e=>{e.preventDefault();work(async()=>{repo=$("repo").value.trim();if(!/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/.test(repo))throw Error("Enter owner/repository");key=$("token").value;$("token").value="";try{await privateCheck();await refresh()}catch(e){key="";throw e}$("login").hidden=true;$("studio").hidden=false;$("logout").hidden=false;msg("Connected to private studio")})});
+$("loginform").addEventListener("submit",e=>{e.preventDefault();work(async()=>{repo=$("repo").value.trim();if(!/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/.test(repo))throw Error("Enter owner/repository");key=$("token").value.trim();try{await privateCheck();await refresh()}catch(e){key="";$("token").value="";throw e}$("token").value="";$("login").hidden=true;$("studio").hidden=false;$("logout").hidden=false;msg("Connected to private studio")})});
 $("logout").addEventListener("click",()=>{key="";state={};avatarRef="";location.reload()});
 $("files").addEventListener("change",()=>$("filesinfo").textContent=Array.from($("files").files,f=>f.name+" ("+(f.size/1000000).toFixed(1)+" MB)").join(", ")||"Up to six files.");
 $("avatarform").addEventListener("submit",e=>{e.preventDefault();work(async()=>{await privateCheck();const f=$("portrait").files[0];if(!f||!$("avatarconsent").checked)throw Error("Select a portrait and confirm consent");validate(f,true);await head(true);const name="avatar."+ext(f);await put(name,await file64(f));await put("avatar.json",encode(JSON.stringify({file:name})));avatarRef=await head();$("avatarstatus").textContent="Saved";$("portrait").value="";msg("Character reference saved in the private repository.")})});

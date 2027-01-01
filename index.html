@@ -6,7 +6,7 @@
 <body>
 <header><div class="brand"><span class="mark">M</span><div><h1>Malvika's Little Escapes</h1><p>Cloud studio</p></div></div><button id="logout" class="outline" hidden>Sign out</button></header>
 <main>
-<section id="login"><h2>Connect your studio</h2><p>Enter your private processing repository and a limited GitHub access token. The token is held in memory only for this session.</p><form id="loginform"><label>Private repository <input id="repo" placeholder="owner/malvika-escapes-cloud-v10" required autocomplete="off" autocapitalize="none"></label><label>GitHub fine-grained token<input type="password" id="token" required autocomplete="off" autocapitalize="none"></label><button>Connect securely</button></form><p class="hint">Use a token limited to this private repository, with Actions, Contents and Variables read/write. For safety, never enter your Gmail or YouTube password here.</p></section>
+<section id="login"><h2>Connect your studio</h2><p>Your studio repository is filled in. Use your password manager to fill your GitHub access token.</p><form id="loginform"><label>Private repository <input id="repo" name="username" placeholder="owner/malvika-escapes-cloud-v10" required autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>GitHub access token<input type="password" id="token" name="password" required autocomplete="current-password" autocapitalize="none" spellcheck="false"></label><button>Connect securely</button></form><p class="hint">Save the token as a website password in Apple Passwords or Google Password Manager, not in the dashboard code. The studio holds it only for this open session. <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener noreferrer">Manage GitHub fine-grained tokens</a>.</p></section>
 <div id="studio" hidden>
 <section class="hero"><div class="eyebrow">Create a new escape</div><h2>Where shall we go next?</h2><form id="create">
 <label>Destination <input id="destination" placeholder="Yosemite National Park"></label><p class="hint">Leave empty to use approximate GPS metadata from uploaded media.</p>
@@ -20,4 +20,4 @@
 <section><h2>Recent activity</h2><ul id="history"></ul></section>
 </div>
 <div id="notice" role="status" aria-live="polite"></div>
-</main><footer>Private cloud processing · Review before publication</footer><script src="app.js" defer></script></body></html>
+</main><footer>Private cloud processing · Review before publication</footer><script src="app.js?v=11-login-1" defer></script></body></html>
